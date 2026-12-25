@@ -63,6 +63,36 @@ class DirectoryTests(unittest.TestCase):
             if item.get('base'):
                 self.assertEqual(urlparse(item['base']).scheme, 'https')
 
+    def test_current_official_provider_set_is_present(self):
+        expected = {
+            'openai', 'anthropic', 'aistudio-google-com', 'deepseek-api', 'xai-api',
+            'mistral-api', 'alibaba-model-studio', 'cohere-api', 'together-ai',
+            'fireworks-ai', 'cerebras-inference', 'huggingface-inference',
+            'replicate-api', 'perplexity-api', 'ai21-api', 'moonshot-api',
+            'minimax-api', 'ibm-watsonx-api'
+        }
+        by_id = {item['id']: item for item in self.data}
+        self.assertTrue(expected <= set(by_id))
+        for item_id in expected:
+            with self.subTest(item=item_id):
+                item = by_id[item_id]
+                self.assertEqual(item['cat'], 'مستندات رسمی')
+                self.assertTrue(item['verified'])
+                self.assertGreaterEqual(len(item.get('sources', [])), 2)
+                self.assertIn(item['docs'], item['sources'])
+                for source in item['sources']:
+                    self.assertEqual(urlparse(source).scheme, 'https')
+
+    def test_provider_specific_request_samples_are_documented(self):
+        protocols = {item.get('protocol') for item in self.data}
+        self.assertIn('anthropic-messages', protocols)
+        self.assertIn('gemini-generate-content', protocols)
+        self.assertIn('replicate-predictions', protocols)
+        self.assertIn('provider-specific-no-common-endpoint', protocols)
+        self.assertIn('anthropic-version: 2023-06-01', HTML)
+        self.assertIn('/v1beta/models/${model}:generateContent', HTML)
+        self.assertIn('/models/<owner>/<model-name>/predictions', HTML)
+
     def test_entries_have_complete_english_text(self):
         persian = re.compile(r'[\u0600-\u06FF]')
         for item in self.data:
