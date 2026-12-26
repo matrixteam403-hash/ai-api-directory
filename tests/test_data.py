@@ -45,6 +45,14 @@ class DirectoryTests(unittest.TestCase):
         self.assertIn('id="s-show"', HTML)
         self.assertRegex(HTML, r'heroN\.textContent=fmt\(list\.length\);')
 
+    def test_new_badge_expires_after_three_days(self):
+        self.assertIn('function isNewEntry(d)', HTML)
+        self.assertIn('Date.now()-added<3*864e5', HTML)
+        self.assertIn('b-new', HTML)
+        for item in self.data:
+            if item.get('addedAt'):
+                self.assertRegex(item['addedAt'], r'^\d{4}-\d{2}-\d{2}$')
+
     def test_entries_have_unique_ids_and_descriptions(self):
         self.assertGreater(len(self.data), 0)
         ids = [item['id'] for item in self.data]
