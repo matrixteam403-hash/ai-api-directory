@@ -126,5 +126,38 @@ class DirectoryTests(unittest.TestCase):
         for blocked in ('fonts.googleapis.com', 'fonts.gstatic.com', 'google.com/s2/favicons'):
             self.assertNotIn(blocked, HTML)
 
+    def test_directory_size_and_new_official_batch(self):
+        # 2026-12-29 batch: 29 official providers verified on their docs and pricing pages.
+        self.assertGreaterEqual(len(self.data), 100)
+        batch = {
+            'hyperbolic-api', 'nebius-token-factory', 'scaleway-generative-apis', 'reka-api',
+            'stepfun-api', 'byteplus-modelark', 'jina-ai-api', 'voyage-ai-api', 'stability-ai-api',
+            'runway-api', 'luma-api', 'ideogram-api', 'recraft-api', 'cartesia-api',
+            'speechmatics-api', 'gladia-api', 'siliconflow-api', 'amazon-bedrock',
+            'microsoft-foundry', 'baseten-model-apis', 'writer-api', 'hume-ai-api', 'rev-ai-api',
+            'leonardo-ai-api', 'mixedbread-api', 'featherless-api', 'inception-api', 'murf-api',
+            'parasail-api'
+        }
+        by_id = {item['id']: item for item in self.data}
+        self.assertTrue(batch <= set(by_id), batch - set(by_id))
+        for item_id in batch:
+            with self.subTest(item=item_id):
+                item = by_id[item_id]
+                self.assertEqual(item['cat'], 'مستندات رسمی')
+                self.assertTrue(item['verified'])
+                self.assertEqual(item.get('addedAt'), '2026-12-29')
+                self.assertGreaterEqual(len(item.get('sources', [])), 2)
+                self.assertIn(item['docs'], item['sources'])
+                self.assertTrue(item.get('offer') and item['en'].get('offer'))
+
+    def test_dead_entries_stay_removed(self):
+        ids = {item['id'] for item in self.data}
+        self.assertNotIn('wusrouter-com', ids)
+        self.assertNotIn('darktrg-loc-cc', ids)
+
+    def test_no_duplicate_sites(self):
+        sites = [urlparse(item['url']).hostname.removeprefix('www.') + urlparse(item['url']).path.rstrip('/') for item in self.data]
+        self.assertEqual(len(sites), len(set(sites)))
+
 if __name__ == '__main__':
     unittest.main()
