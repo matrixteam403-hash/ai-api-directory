@@ -128,3 +128,9 @@ class DirectoryTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PrintStyleTest(unittest.TestCase):
+    def test_print_stylesheet_present(self):
+        html = (Path(__file__).resolve().parent.parent / "index.html").read_text(encoding="utf-8")
+        self.assertIn("@media print", html)

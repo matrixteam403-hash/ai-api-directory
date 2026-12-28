@@ -481,6 +481,16 @@ footer p{margin:0}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+@media print{
+  :root{color-scheme:light}
+  html,body{background:#fff!important;color:#111!important}
+  header.top{position:static;background:none;backdrop-filter:none;border:0}
+  .hero{min-height:0;background:none!important;box-shadow:none;border-color:#999;color:#111}
+  .hero *{color:#111!important}
+  .hero-actions,.search,.skip,.hero-tags{display:none!important}
+  *{box-shadow:none!important;text-shadow:none!important}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:.8em;word-break:break-all}
+}
 </style>
   <script defer src="https://stats.matrixteam.cv/t.js"></script>
   <meta name="twitter:site" content="@MatrixTeam403">
