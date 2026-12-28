@@ -47,7 +47,8 @@
 - خوانایی: متن توضیح سرویس‌ها اندازه و فاصله‌ی خط مناسب دارد (در فارسی کمی بزرگ‌تر و بازتر)، و کلمات طولانی بدون سرریز می‌شکنند.
 - سبک و بدون وابستگی: یک فایل HTML، فونت محلی و آیکون‌های SVG درون‌خطی. هیچ درخواست خارجی برای فونت یا آیکون زده نمی‌شود.
 - امن‌سازی خروجی: همه‌ی متن‌های داده پیش از تزریق در HTML escape می‌شوند.
-- بدون سرریز افقی از ۳۲۰px تا ۱۴۴۰px در هر دو زبان.
+- بدون سرریز افقی از ۳۲۰px تا ۱۴۴۰px در هر دو زبان؛ نمونه‌های کد داخل کادر خودشان اسکرول می‌شوند و نشانی‌های طولانی می‌شکنند.
+- طراحی بدون قاب: کارت‌ها، هیرو و کادرهای داخلی به‌جای خط دور، با پس‌زمینه‌ی ملایم از هم جدا می‌شوند و در موبایل (تا ۶۴۰px) لبه‌به‌لبه‌اند؛ دکمه‌ی «بازدید سایت» در موبایل تمام‌عرض است.
 
 ## ساختار داده
 
@@ -106,6 +107,8 @@ A bilingual, responsive directory of AI API providers. Each card shows a short "
 Official entries now expose first-party API, model-catalogue, and pricing references in Details; request snippets use the provider's documented protocol where it differs from OpenAI-compatible chat completions.
 
 Search terms are highlighted in card names and descriptions, and the empty state echoes the query with a hint. Keyboard shortcuts: `/` focuses search, `Esc` clears it, `←/→` change category, `L` switches language, `T` goes to the top and `?` opens the shortcut help dialog. The back-to-top button draws your read progress as a ring. Hero numbers count up on first paint, and cards ease in on first load, category change and language change, with their sections following in a short stagger. Card hover, card motion, counting and the progress ring all stop under `prefers-reduced-motion`. Accessibility: skip link, visible focus, `aria-pressed`, `aria-live` result count, labelled cards and a `prefers-reduced-motion` fallback. Performance: one static HTML file, a locally bundled Vazirmatn font and inline SVG icons, so there are no external font or icon requests. All directory text is HTML-escaped before rendering. Run `python3 -m unittest discover -s tests -v` to check the data and markup invariants.
+
+The layout is frameless: cards, the hero and inner boxes are separated by soft backgrounds instead of outlines, run edge to edge on phones (up to 640px), and never scroll sideways from 320px to 1440px; code samples scroll inside their own box.
 
 **[Live site](https://matrixteam.cv/ai-api-directory/)**
 

@@ -159,5 +159,15 @@ class DirectoryTests(unittest.TestCase):
         sites = [urlparse(item['url']).hostname.removeprefix('www.') + urlparse(item['url']).path.rstrip('/') for item in self.data]
         self.assertEqual(len(sites), len(set(sites)))
 
+    def test_layout_has_no_page_frame_and_contains_overflow(self):
+        self.assertIn('Design refresh 2026-12-29', HTML)
+        # Phones: hero, notices and cards run edge to edge without borders or rounded frames.
+        self.assertRegex(HTML, r'@media\(max-width:640px\)\{[^@]*\.hero,\.alert,\.start,\.panel,\.empty\{margin-inline:-14px;border-radius:0\}')
+        self.assertRegex(HTML, r'\.card\{border:0;')
+        # Code blocks scroll inside their own box, inline code wraps, and the page itself never scrolls sideways.
+        self.assertRegex(HTML, r'pre\.sample\{border:0;[^}]*overflow-x:auto')
+        self.assertIn('code{overflow-wrap:anywhere}', HTML)
+        self.assertIn('html,body{max-width:100%;overflow-x:clip}', HTML)
+
 if __name__ == '__main__':
     unittest.main()
