@@ -868,7 +868,7 @@ function renderApiOnly(){
   b.innerHTML=`${ICON_CHECK}<span>${esc(lbl)}</span><span class="n">${fmt(n)}</span>`;
 }
 // Shortlist: a quick, mixed pick for people who do not know yet where to start. Hidden while filtering.
-const START=["openrouter","groq","llmsrelay-com"];
+const START=["openrouter","groq","requesty"];
 function renderStart(){
   const box=$("#start"); if(!box)return;
   const t=I18N[lang], busy=q.trim()||cat!=="*"||apiOnly||tagFilter||irFilter;
