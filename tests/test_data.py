@@ -63,6 +63,14 @@ class DirectoryTests(unittest.TestCase):
                 self.assertTrue(item.get('desc'))
                 self.assertIn(urlparse(item['url']).scheme, ('https', 'http'))
 
+    def test_urls_are_unique_and_https(self):
+        seen = {}
+        for item in self.data:
+            url = item['url'].rstrip('/').lower()
+            self.assertTrue(url.startswith('https://'), item['name'])
+            self.assertNotIn(url, seen, f"{item['name']} duplicates {seen.get(url)}")
+            seen[url] = item['name']
+
     def test_only_ai_api_categories(self):
         self.assertEqual({x['cat'] for x in self.data}, {'مستندات رسمی', 'پرووایدرهای معرفی‌شده'})
 
