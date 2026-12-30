@@ -26,7 +26,8 @@ class DirectoryTests(unittest.TestCase):
         self.assertIsNotNone(reset)
         body = reset.group(1)
         self.assertLess(body.index('const had='), body.index('q="";'))
-        self.assertRegex(body, r'const had=q\.trim\(\)\|\|cat!=="\*"\|\|apiOnly\|\|tagFilter\|\|irFilter\|\|sortBy!=="default";')
+        self.assertRegex(body, r'const had=q\.trim\(\)\|\|cat!=="\*"\|\|apiOnly\|\|freeOnly\|\|oaiOnly\|\|tagFilter\|\|irFilter\|\|sortBy!=="default";')
+        self.assertIn('freeOnly=false; oaiOnly=false;', body)
         self.assertIn('navMode=had?"push":"replace";', body)
 
     def test_start_shortlist_ids_exist(self):
@@ -133,6 +134,99 @@ class DirectoryTests(unittest.TestCase):
         self.assertEqual(font.read_bytes()[:4], b'wOF2')
         for blocked in ('fonts.googleapis.com', 'fonts.gstatic.com', 'google.com/s2/favicons'):
             self.assertNotIn(blocked, HTML)
+
+    def test_directory_size_and_new_official_batch(self):
+        # 2026-12-29 batch: 29 official providers verified on their docs and pricing pages.
+        self.assertGreaterEqual(len(self.data), 190)
+        batch = {
+            'hyperbolic-api', 'nebius-token-factory', 'scaleway-generative-apis', 'reka-api',
+            'stepfun-api', 'byteplus-modelark', 'jina-ai-api', 'voyage-ai-api', 'stability-ai-api',
+            'runway-api', 'luma-api', 'ideogram-api', 'recraft-api', 'cartesia-api',
+            'speechmatics-api', 'gladia-api', 'siliconflow-api', 'amazon-bedrock',
+            'microsoft-foundry', 'baseten-model-apis', 'writer-api', 'hume-ai-api', 'rev-ai-api',
+            'leonardo-ai-api', 'mixedbread-api', 'featherless-api', 'inception-api', 'murf-api',
+            'parasail-api'
+        }
+        by_id = {item['id']: item for item in self.data}
+        self.assertTrue(batch <= set(by_id), batch - set(by_id))
+        for item_id in batch:
+            with self.subTest(item=item_id):
+                item = by_id[item_id]
+                self.assertEqual(item['cat'], 'مستندات رسمی')
+                self.assertTrue(item['verified'])
+                self.assertEqual(item.get('addedAt'), '2026-12-29')
+                self.assertGreaterEqual(len(item.get('sources', [])), 2)
+                self.assertIn(item['docs'], item['sources'])
+                self.assertTrue(item.get('offer') and item['en'].get('offer'))
+
+    def test_dead_entries_stay_removed(self):
+        ids = {item['id'] for item in self.data}
+        self.assertNotIn('wusrouter-com', ids)
+        self.assertNotIn('darktrg-loc-cc', ids)
+
+    def test_no_duplicate_sites(self):
+        sites = [urlparse(item['url']).hostname.removeprefix('www.') + urlparse(item['url']).path.rstrip('/') for item in self.data]
+        self.assertEqual(len(sites), len(set(sites)))
+
+    def test_layout_has_no_page_frame_and_contains_overflow(self):
+        self.assertIn('Design refresh 2026-12-29', HTML)
+        # Phones: hero, notices and cards run edge to edge without borders or rounded frames.
+        self.assertRegex(HTML, r'@media\(max-width:640px\)\{[^@]*\.hero,\.alert,\.start,\.panel,\.empty\{margin-inline:-14px;border-radius:0\}')
+        self.assertRegex(HTML, r'\.card\{border:0;')
+        # Code blocks scroll inside their own box, inline code wraps, and the page itself never scrolls sideways.
+        self.assertRegex(HTML, r'pre\.sample\{border:0;[^}]*overflow-x:auto')
+        self.assertIn('code{overflow-wrap:anywhere}', HTML)
+        self.assertIn('html,body{max-width:100%;overflow-x:clip}', HTML)
+
+
+    def test_every_entry_has_a_known_category_section(self):
+        groups = re.search(r'const GROUPS=\[(.*?)\n\];', HTML, re.S)
+        self.assertIsNotNone(groups)
+        ids = re.findall(r'\{id:"([a-z-]+)"', groups.group(1))
+        self.assertEqual(ids, ['llm', 'router', 'image-video', 'speech', 'search-embed', 'doc-ocr', 'agent-tools', 'relay'])
+        for item in self.data:
+            with self.subTest(item=item['id']):
+                self.assertIn(item.get('group'), ids)
+                # community-listed relays live only in the relay section, and only there
+                self.assertEqual(item['group'] == 'relay', item['cat'] == 'پرووایدرهای معرفی‌شده')
+
+    def test_layout_has_sections_nav_filters_picks_and_stats(self):
+        for needle in ('id="catnav"', 'id="catSel"', 'id="freeOnly"', 'id="oaiOnly"', 'id="statsbar"',
+                       'id="s-free"', 'id="s-oai"', 'id="s-cats"', 'id="s-new"', 'class="cat-sec"',
+                       'value="free"', 'value="new"', 'class="start-list picks"'):
+            self.assertIn(needle, HTML)
+        self.assertIn('if(freeOnly&&!isFree(d))return false;', HTML)
+        self.assertIn('if(oaiOnly&&!isOai(d))return false;', HTML)
+        self.assertIn('position:sticky;top:72px', HTML)
+
+    def test_top_picks_cover_several_categories(self):
+        shortlist = re.search(r'const START=\[(.*?)\];', HTML)
+        ids = re.findall(r'"([^"]+)"', shortlist.group(1))
+        by_id = {item['id']: item for item in self.data}
+        self.assertGreaterEqual(len(ids), 6)
+        self.assertGreaterEqual(len({by_id[i]['group'] for i in ids}), 5)
+
+    def test_free_tier_tag_only_with_stated_offer(self):
+        for item in self.data:
+            if item.get('addedAt') == '2026-12-30' and 'free-tier' in item.get('tags', []):
+                with self.subTest(item=item['id']):
+                    self.assertTrue(item['en']['offer'].startswith('Per the official'))
+
+    def test_new_official_batch_2026_12_30(self):
+        batch = [item for item in self.data if item.get('addedAt') == '2026-12-30']
+        self.assertGreaterEqual(len(batch), 60)
+        for item in batch:
+            with self.subTest(item=item['id']):
+                self.assertEqual(item['cat'], 'مستندات رسمی')
+                self.assertNotEqual(item['group'], 'relay')
+                self.assertTrue(item['verified'])
+                self.assertIn(item['protocol'], ('openai-compatible', 'provider-specific-no-common-endpoint'))
+                self.assertGreaterEqual(len(item.get('sources', [])), 2)
+                self.assertIn(item['docs'], item['sources'])
+                for source in item['sources']:
+                    self.assertEqual(urlparse(source).scheme, 'https')
+        self.assertNotIn('llmsrelay-com', {item['id'] for item in self.data})
+
 
 if __name__ == '__main__':
     unittest.main()
