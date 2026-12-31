@@ -1,8 +1,10 @@
 import json
 import re
 import unittest
+from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 HTML = (ROOT / 'index.html').read_text(encoding='utf-8')
@@ -48,11 +50,36 @@ class DirectoryTests(unittest.TestCase):
 
     def test_new_badge_expires_after_three_days(self):
         self.assertIn('function isNewEntry(d)', HTML)
-        self.assertIn('Date.now()-added<3*864e5', HTML)
+        # Future-dated entries must not show as new: lower bound as well as the 3-day window.
+        self.assertIn('Date.now()-added>=0&&Date.now()-added<3*864e5', HTML)
         self.assertIn('b-new', HTML)
         for item in self.data:
             if item.get('addedAt'):
                 self.assertRegex(item['addedAt'], r'^\d{4}-\d{2}-\d{2}$')
+
+    def test_added_at_is_a_real_date_not_in_the_future(self):
+        today = datetime.now(ZoneInfo('Asia/Tehran')).date()
+        for item in self.data:
+            if item.get('addedAt'):
+                with self.subTest(item=item['id']):
+                    added = date.fromisoformat(item['addedAt'])  # raises on impossible dates
+                    self.assertLessEqual(added, today)
+
+    def test_stats_tracker_present(self):
+        self.assertIn('<script defer src="https://stats.matrixteam.cv/t.js"></script>', HTML)
+
+    def test_sync_url_preserves_hash(self):
+        self.assertIn('s?"?"+s+location.hash:location.pathname+location.hash', HTML)
+
+    def test_tag_ids_exist_in_tags_table(self):
+        block = re.search(r'const TAGS = \{(.*?)\n\};', HTML, re.S)
+        self.assertIsNotNone(block)
+        known = set(re.findall(r'"([a-z0-9-]+)":\[', block.group(1)))
+        self.assertTrue(known)
+        for item in self.data:
+            for tag in item.get('tags', []):
+                with self.subTest(item=item['id'], tag=tag):
+                    self.assertIn(tag, known)
 
     def test_entries_have_unique_ids_and_descriptions(self):
         self.assertGreater(len(self.data), 0)
@@ -228,11 +255,11 @@ class DirectoryTests(unittest.TestCase):
         self.assertNotIn('llmsrelay-com', {item['id'] for item in self.data})
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class PrintStyleTest(unittest.TestCase):
     def test_print_stylesheet_present(self):
         html = (Path(__file__).resolve().parent.parent / "index.html").read_text(encoding="utf-8")
         self.assertIn("@media print", html)
+
+
+if __name__ == '__main__':
+    unittest.main()
