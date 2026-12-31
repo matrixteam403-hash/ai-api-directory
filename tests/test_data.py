@@ -17,6 +17,17 @@ class DirectoryTests(unittest.TestCase):
             raise AssertionError('DATA block not found')
         cls.data = json.loads(MATCH.group(1))
 
+    def test_sources_and_docs_are_https_and_ids_are_slugs(self):
+        for item in self.data:
+            self.assertRegex(item['id'], r'^[a-z0-9][a-z0-9._-]*$', item['id'])
+            for key in ('docs',):
+                if item.get(key):
+                    self.assertTrue(item[key].startswith('https://'), (item['id'], key))
+            for src in item.get('sources', []):
+                self.assertTrue(src.startswith('https://'), (item['id'], src))
+            self.assertEqual(len(item.get('sources', [])) == len(set(item.get('sources', []))), True, item['id'])
+            self.assertTrue(item['name'] == item['name'].strip(), item['id'])
+
     def test_clear_all_reaches_the_url_and_keeps_one_history_entry(self):
         # Clearing must push one entry even when the next URL is the bare path.
         self.assertRegex(HTML, r'if\(s===lastUrlState&&mode!=="push"\)return;')
