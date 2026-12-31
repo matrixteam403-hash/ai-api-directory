@@ -28,8 +28,8 @@ class DirectoryTests(unittest.TestCase):
         self.assertIsNotNone(reset)
         body = reset.group(1)
         self.assertLess(body.index('const had='), body.index('q="";'))
-        self.assertRegex(body, r'const had=q\.trim\(\)\|\|cat!=="\*"\|\|apiOnly\|\|freeOnly\|\|oaiOnly\|\|tagFilter\|\|irFilter\|\|sortBy!=="default";')
-        self.assertIn('freeOnly=false; oaiOnly=false;', body)
+        self.assertRegex(body, r'const had=q\.trim\(\)\|\|cat!=="\*"\|\|apiOnly\|\|freeOnly\|\|oaiOnly\|\|tagFilter\|\|irFilter\|\|savedOnly\|\|sortBy!=="default";')
+        self.assertIn('freeOnly=false; oaiOnly=false; savedOnly=false;', body)
         self.assertIn('navMode=had?"push":"replace";', body)
 
     def test_start_shortlist_ids_exist(self):
@@ -164,7 +164,7 @@ class DirectoryTests(unittest.TestCase):
 
     def test_directory_size_and_new_official_batch(self):
         # 2026-12-29 batch: 29 official providers verified on their docs and pricing pages.
-        self.assertGreaterEqual(len(self.data), 190)
+        self.assertEqual(len(self.data), 206)
         batch = {
             'hyperbolic-api', 'nebius-token-factory', 'scaleway-generative-apis', 'reka-api',
             'stepfun-api', 'byteplus-modelark', 'jina-ai-api', 'voyage-ai-api', 'stability-ai-api',
@@ -190,6 +190,8 @@ class DirectoryTests(unittest.TestCase):
         ids = {item['id'] for item in self.data}
         self.assertNotIn('wusrouter-com', ids)
         self.assertNotIn('darktrg-loc-cc', ids)
+        # 01.AI announced it is stopping its open-platform API (notice dated 2026-08-03).
+        self.assertNotIn('01ai-platform', ids)
 
     def test_no_duplicate_sites(self):
         sites = [urlparse(item['url']).hostname.removeprefix('www.') + urlparse(item['url']).path.rstrip('/') for item in self.data]
@@ -253,6 +255,53 @@ class DirectoryTests(unittest.TestCase):
                 for source in item['sources']:
                     self.assertEqual(urlparse(source).scheme, 'https')
         self.assertNotIn('llmsrelay-com', {item['id'] for item in self.data})
+
+    NEW_2026_12_31 = {
+        'poe-api', 'cloudflare-ai-gateway', 'coreweave-serverless-inference', 'venice-api',
+        'clarifai-api', 'gmi-cloud-inference', 'meta-model-api', 'akashml-api', 'meshy-api',
+        'tripo-api', 'topaz-labs-api', 'neuphonic-api', 'vapi-api', 'deepl-api', 'letta-api'
+    }
+
+    def test_new_official_batch_2026_12_31(self):
+        by_id = {item['id']: item for item in self.data}
+        self.assertTrue(self.NEW_2026_12_31 <= set(by_id), self.NEW_2026_12_31 - set(by_id))
+        for item_id in self.NEW_2026_12_31:
+            with self.subTest(item=item_id):
+                item = by_id[item_id]
+                self.assertEqual(item['cat'], 'مستندات رسمی')
+                self.assertNotEqual(item['group'], 'relay')
+                self.assertTrue(item['verified'])
+                self.assertEqual(item.get('addedAt'), '2026-12-31')
+                self.assertGreaterEqual(len(item.get('sources', [])), 2)
+                self.assertIn(item['docs'], item['sources'])
+                self.assertTrue(item['en']['offer'].startswith(('Per the official', 'No free plan')))
+                if 'free-tier' in item['tags']:
+                    self.assertTrue(item['en']['offer'].startswith('Per the official'))
+                if item.get('base'):
+                    self.assertEqual(urlparse(item['base']).scheme, 'https')
+
+    def test_known_base_url_fixes(self):
+        by_id = {item['id']: item for item in self.data}
+        self.assertEqual(by_id['mistral-api']['base'], 'https://api.mistral.ai/v1')
+        self.assertEqual(by_id['ai21-api']['url'], 'https://www.ai21.com/')
+        self.assertIn('https://docs.ai21.com/docs/create-api-key.md', by_id['ai21-api']['sources'])
+
+    def test_counts_in_readme_match_data(self):
+        readme = (ROOT / 'README.md').read_text(encoding='utf-8')
+        n = len(self.data)
+        fa = str(n).translate(str.maketrans('0123456789', '۰۱۲۳۴۵۶۷۸۹'))
+        self.assertIn(f'lists {n} services', readme)
+        self.assertIn(f'{fa} سرویس در هشت بخش', readme)
+
+    def test_saved_filter_share_link_and_dialog_focus(self):
+        self.assertIn('id="savedOnly"', HTML)
+        self.assertIn('if(savedOnly&&!savedIds.has(d.id))return false;', HTML)
+        self.assertIn('const SAVE_KEY="aiapi-saved";', HTML)
+        self.assertIn('if(savedOnly)p.set("saved","1");', HTML)
+        self.assertIn('if(detailId)p.set("p",detailId);', HTML)
+        self.assertIn('data-save="${esc(d.id)}"', HTML)
+        self.assertIn('if(e.key!=="Tab")return;', HTML)
+        self.assertRegex(HTML, r'\.sr\{position:absolute!important;')
 
 
 class PrintStyleTest(unittest.TestCase):
