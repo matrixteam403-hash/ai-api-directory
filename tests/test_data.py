@@ -164,7 +164,7 @@ class DirectoryTests(unittest.TestCase):
 
     def test_directory_size_and_new_official_batch(self):
         # 2026-12-29 batch: 29 official providers verified on their docs and pricing pages.
-        self.assertEqual(len(self.data), 206)
+        self.assertEqual(len(self.data), 207)
         batch = {
             'hyperbolic-api', 'nebius-token-factory', 'scaleway-generative-apis', 'reka-api',
             'stepfun-api', 'byteplus-modelark', 'jina-ai-api', 'voyage-ai-api', 'stability-ai-api',
