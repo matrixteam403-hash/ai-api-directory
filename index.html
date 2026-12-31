@@ -1384,7 +1384,8 @@ function spyNav(){
   if(cur!==navActive){navActive=cur;const box=$("#chips");[...box.children].forEach(c=>{const on=c.dataset.nav===cur;c.classList.toggle("on",on);if(on){c.setAttribute("aria-current","true");}else c.removeAttribute("aria-current");});
     const el=[...box.children].find(c=>c.dataset.nav===cur); if(el&&box.scrollWidth>box.clientWidth){const r=el.getBoundingClientRect(),b=box.getBoundingClientRect(); if(r.left<b.left||r.right>b.right)box.scrollLeft+=(r.left+r.width/2)-(b.left+b.width/2);}}
 }
-addEventListener("scroll",()=>{requestAnimationFrame(spyNav)},{passive:true});
+let spyQueued=false;
+addEventListener("scroll",()=>{if(spyQueued)return;spyQueued=true;requestAnimationFrame(()=>{spyQueued=false;spyNav();});},{passive:true});
 $("#apiOnly").addEventListener("click",()=>{apiOnly=!apiOnly;navMode="push";renderApiOnly();render();});
 $("#sort").addEventListener("change",e=>{sortBy=e.target.value;navMode="push";render();});
 $("#irSel").addEventListener("change",e=>{irFilter=e.target.value;navMode="push";render();});
@@ -1484,7 +1485,7 @@ function syncUrl(){
   lastUrlState=s;
   const fn=mode==="push"&&history.pushState?history.pushState:history.replaceState;
   if(!fn)return;
-  try{fn.call(history,null,"",s?"?"+s:location.pathname+location.hash)}catch(e){}
+  try{fn.call(history,null,"",s?"?"+s+location.hash:location.pathname+location.hash)}catch(e){}
 }
 function readUrlState(){
   try{
