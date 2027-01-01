@@ -321,5 +321,12 @@ class PrintStyleTest(unittest.TestCase):
         self.assertIn("@media print", html)
 
 
+    def test_images_have_alt_and_blank_links_are_noopener(self):
+        for tag in re.findall(r'<img\b[^>]*>', HTML):
+            self.assertIn('alt=', tag, tag[:80])
+        for tag in re.findall(r'<a\b[^>]*target="_blank"[^>]*>', HTML):
+            self.assertIn('noopener', tag, tag[:80])
+
+
 if __name__ == '__main__':
     unittest.main()
