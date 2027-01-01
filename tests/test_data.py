@@ -17,6 +17,9 @@ class DirectoryTests(unittest.TestCase):
             raise AssertionError('DATA block not found')
         cls.data = json.loads(MATCH.group(1))
 
+    def test_focus_ring_covers_select_and_summary(self):
+        self.assertRegex(HTML, r':where\([^)]*select[^)]*summary[^)]*\):focus-visible')
+
     def test_sources_and_docs_are_https_and_ids_are_slugs(self):
         for item in self.data:
             self.assertRegex(item['id'], r'^[a-z0-9][a-z0-9._-]*$', item['id'])
