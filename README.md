@@ -2,6 +2,8 @@
 
 # Matrix AI API Directory
 
+[![Live site](https://img.shields.io/badge/Live-site-0f766e?style=flat-square&logo=githubpages&logoColor=white)](https://matrixteam.cv/ai-api-directory/) [![Telegram](https://img.shields.io/badge/Telegram-matrixteam403-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/matrixteam403) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
+
 فهرستی دوزبانه، ریسپانسیو و سبک برای پیدا کردن ارائه‌دهندگان API هوش مصنوعی: توضیح کوتاه، شرایط اعلام‌شده، نشانی API در صورت موجود بودن، مستندات و نکته ایمنی هر سرویس.
 
 **[باز کردن سایت](https://matrixteam.cv/ai-api-directory/)** · [English](#english) · [گزارش مشکل](https://github.com/matrixteam403-hash/ai-api-directory/issues)
