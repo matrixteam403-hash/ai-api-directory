@@ -59,7 +59,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 input{font:inherit}
 img,svg{display:block}
 ::selection{background:rgba(39,214,107,.55);color:#04120a}
-:where(a,button,input):focus-visible{outline:2px solid #5ee89a!important;outline-offset:3px;box-shadow:0 0 0 5px rgba(39,214,107,.2)}
+:where(a,button,input,select,summary,textarea):focus-visible{outline:2px solid #5ee89a!important;outline-offset:3px;box-shadow:0 0 0 5px rgba(39,214,107,.2)}
 .wrap{width:min(100% - 48px,1280px);margin-inline:auto}
 .skip{position:fixed;inset-inline-start:16px;top:-70px;z-index:60;background:#0f2a1b;color:#dffbea;border:1px solid #2f7d51;padding:9px 15px;border-radius:10px;font-size:12.5px;font-weight:700;transition:top .18s}
 .skip:focus{top:12px}
@@ -614,7 +614,7 @@ pre code{overflow-wrap:normal}
   *{box-shadow:none!important;text-shadow:none!important}
   a[href^="http"]::after{content:" (" attr(href) ")";font-size:.8em;word-break:break-all}
 }
-@media (forced-colors:active){.card,.chip,.search input{border:1px solid CanvasText}.chip[aria-pressed=true],.chip.active{outline:2px solid Highlight}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid Highlight;outline-offset:2px}}
+@media (forced-colors:active){.card,.chip,.search input{border:1px solid CanvasText}.chip[aria-pressed=true],.chip.active{outline:2px solid Highlight}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid Highlight;outline-offset:2px}}
 </style>
   <script defer src="https://stats.matrixteam.cv/t.js"></script>
   <meta name="twitter:site" content="@MatrixTeam403">
